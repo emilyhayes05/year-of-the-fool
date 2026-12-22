@@ -1,0 +1,667 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Year of the Fool — The Wheel</title>
+
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --paper: #e8d7b5;
+  --ink: #302319;
+  --gold: #ad8950;
+  --wine: #54232d;
+  --dark: #17110f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at center, #39271e 0%, #211713 55%, #100d0b 100%);
+  color: var(--paper);
+  font-family: "DM Sans", sans-serif;
+}
+
+#tarot-wheel {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 42px 22px 65px;
+  text-align: center;
+}
+
+.eyebrow {
+  color: #c1a477;
+  font-family: "DM Sans", sans-serif;
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin-bottom: 13px;
+}
+
+h1 {
+  font-family: "IM Fell DW Pica", serif;
+  font-weight: normal;
+  font-size: clamp(35px, 7vw, 57px);
+  line-height: 1;
+  color: #e7d4b2;
+  margin: 0;
+}
+
+.intro {
+  max-width: 420px;
+  margin: 17px auto 30px;
+  color: #bca88b;
+  font-family: "IM Fell DW Pica", serif;
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+/* THE WHEEL */
+
+.wheel-stage {
+  width: min(100%, 530px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.wheel-shadow {
+  position: absolute;
+  width: 91%;
+  height: 91%;
+  border-radius: 50%;
+  background: #090706;
+  box-shadow:
+    0 24px 45px rgba(0,0,0,.65),
+    0 0 0 7px #3a281b,
+    0 0 0 10px #997447,
+    0 0 0 13px #211710;
+}
+
+.wheel-rotor {
+  position: absolute;
+  width: 89%;
+  height: 89%;
+  border-radius: 50%;
+  overflow: hidden;
+  clip-path: circle(49.5% at 50% 50%);
+  transition: transform 7s cubic-bezier(.12,.72,.08,1);
+  will-change: transform;
+  z-index: 2;
+  background: #4b3020;
+  box-shadow:
+    inset 0 0 25px rgba(0,0,0,.5),
+    0 0 0 3px #b18b55;
+}
+
+.wheel-rotor img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+  filter: sepia(.12) contrast(1.06) brightness(.87);
+}
+
+/* Fixed brass pointer */
+
+.pointer {
+  position: absolute;
+  top: -1%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  width: 0;
+  height: 0;
+  border-left: 15px solid transparent;
+  border-right: 15px solid transparent;
+  border-top: 32px solid #c6a064;
+  filter: drop-shadow(0 3px 3px rgba(0,0,0,.8));
+}
+
+.pointer::after {
+  content: "";
+  position: absolute;
+  top: -34px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e3c58c;
+  box-shadow: 0 0 0 2px #795a34;
+}
+
+/* Centre hub */
+
+.wheel-hub {
+  position: absolute;
+  z-index: 4;
+  width: 14%;
+  height: 14%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, #d5b77e, #76532e 60%, #392519);
+  border: 4px solid #b18b55;
+  box-shadow:
+    inset 0 2px 5px rgba(255,255,255,.3),
+    0 3px 9px rgba(0,0,0,.7);
+}
+
+/* CARD REVEAL */
+
+.reveal {
+  position: absolute;
+  z-index: 10;
+  inset: 8% 5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(.94);
+  transition: opacity .8s ease, transform .8s ease, visibility .8s;
+  pointer-events: none;
+}
+
+.reveal.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+}
+
+.parchment {
+  width: min(84%, 350px);
+  max-height: 94%;
+  overflow-y: auto;
+  padding: 23px 20px 25px;
+  background:
+    linear-gradient(90deg, rgba(91,59,30,.13), transparent 12%, transparent 88%, rgba(91,59,30,.13)),
+    radial-gradient(ellipse at 30% 20%, #f0dfbb, #d5bd91 75%, #b99b6c);
+  color: #38271c;
+  border: 1px solid #8c6b43;
+  outline: 1px solid rgba(220,190,139,.5);
+  outline-offset: 4px;
+  box-shadow: 0 15px 40px rgba(0,0,0,.65);
+  position: relative;
+}
+
+.parchment::before,
+.parchment::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: linear-gradient(to bottom, #9b784c, #d9c197, #9b784c);
+  opacity: .8;
+}
+
+.parchment::before { top: 0; }
+.parchment::after { bottom: 0; }
+
+.reveal-label {
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  color: #725335;
+}
+
+.card-image-wrap {
+  width: 100%;
+  max-width: 175px;
+  margin: 0 auto 12px;
+  padding: 5px;
+  background: #eee0c2;
+  border: 1px solid #92734d;
+  box-shadow: 0 3px 9px rgba(40,25,12,.3);
+}
+
+.card-image {
+  width: 100%;
+  display: block;
+  max-height: 225px;
+  object-fit: contain;
+}
+
+.card-image.hidden { display: none; }
+
+.card-name {
+  font-family: "IM Fell DW Pica", serif;
+  font-size: clamp(24px, 5vw, 34px);
+  line-height: 1.1;
+  margin: 7px 0;
+  color: #382319;
+}
+
+.card-instruction {
+  font-family: "IM Fell DW Pica", serif;
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.4;
+  margin: 7px 0 0;
+}
+
+/* CONTROLS */
+
+.controls {
+  margin: 30px auto 0;
+  max-width: 370px;
+}
+
+.code-label {
+  display: block;
+  color: #c7ae87;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 9px;
+}
+
+input {
+  width: 100%;
+  padding: 15px 14px;
+  border: 1px solid #92744e;
+  border-radius: 0;
+  outline: none;
+  background: rgba(13,10,8,.65);
+  color: #f0dfbd;
+  font-family: "DM Sans", sans-serif;
+  font-size: 15px;
+  text-align: center;
+  letter-spacing: 2px;
+}
+
+input:focus {
+  border-color: #d0b17a;
+  box-shadow: 0 0 0 1px #d0b17a;
+}
+
+button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 16px 20px;
+  background: #8a673f;
+  color: #f4e6ca;
+  border: 1px solid #c5a675;
+  font-family: "IM Fell DW Pica", serif;
+  font-size: 20px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+
+button:hover:not(:disabled) {
+  background: #a17b4c;
+}
+
+button:active:not(:disabled) {
+  transform: scale(.99);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.status {
+  min-height: 24px;
+  margin: 14px auto 0;
+  color: #d1b98f;
+  font-family: "IM Fell DW Pica", serif;
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.fine-print {
+  margin-top: 27px;
+  color: #8f7960;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+@media (max-width: 480px) {
+  #tarot-wheel { padding: 32px 15px 45px; }
+  .wheel-stage { width: 100%; }
+  .parchment { padding: 18px 14px 20px; }
+  .card-image { max-height: 175px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel-rotor { transition-duration: 1s; }
+}
+</style>
+</head>
+
+<body>
+<div id="tarot-wheel">
+
+  <div class="eyebrow">The Year of the Fool · 2027</div>
+  <h1>Consult the Wheel</h1>
+
+  <p class="intro">
+    Every journey begins somewhere. Enter your invitation code
+    and let fate decide which card will accompany you.
+  </p>
+
+  <div class="wheel-stage">
+
+    <div class="wheel-shadow"></div>
+
+    <div class="wheel-rotor" id="wheelRotor">
+      <img
+        src="https://a.1stdibscdn.com/early-20th-century-dice-gambling-wheel-with-starburst-veneer-face-for-sale/f_100332/f_485588521769645026458/f_48558852_1769645027760_bg_processed.jpg?width=768"
+        alt="Antique wooden fortune wheel"
+        onerror="this.style.opacity='0.15';"
+      >
+    </div>
+
+    <div class="wheel-hub"></div>
+    <div class="pointer"></div>
+
+    <div class="reveal" id="reveal">
+      <div class="parchment">
+
+        <div class="reveal-label">Your card has been drawn</div>
+
+        <div class="card-image-wrap">
+          <img class="card-image" id="cardImage" alt="Your assigned tarot card">
+        </div>
+
+        <div class="card-name" id="cardName"></div>
+
+        <p class="card-instruction">
+          This is your card. This is your costume.
+        </p>
+
+      </div>
+    </div>
+
+  </div>
+
+  <div class="controls">
+
+    <label class="code-label" for="inviteCode">
+      Your personal invitation code
+    </label>
+
+    <input
+      id="inviteCode"
+      type="text"
+      placeholder="ENTER YOUR CODE"
+      autocomplete="off"
+      autocapitalize="characters"
+      maxlength="30"
+    >
+
+    <button id="drawButton" type="button">
+      Consult the Wheel
+    </button>
+
+    <div class="status" id="status" aria-live="polite">
+      Enter your code to discover your card.
+    </div>
+
+  </div>
+
+  <div class="fine-print">
+    Fortune favours the foolish
+  </div>
+
+</div>
+
+<script>
+/* SUPABASE CONNECTION */
+
+const SUPABASE_URL = "https://snihjdnwrzlwkqklghgu.supabase.co";
+
+const SUPABASE_ANON_KEY =
+  "sb_publishable_KzQLy9sJf7JLhwgjY8CUJA_3QD6_6av";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+/* TAROT IMAGE COLLECTION */
+
+const TAROT_IMAGE_BASE =
+  "https://ishtarcollective.blob.core.windows.net/rider-waite-tarot/";
+
+const majorCards = [
+  "The Fool",
+  "The Magician",
+  "The High Priestess",
+  "The Empress",
+  "The Emperor",
+  "The Hierophant",
+  "The Lovers",
+  "The Chariot",
+  "Strength",
+  "The Hermit",
+  "Wheel of Fortune",
+  "Justice",
+  "The Hanged Man",
+  "Death",
+  "Temperance",
+  "The Devil",
+  "The Tower",
+  "The Star",
+  "The Moon",
+  "The Sun",
+  "Judgement",
+  "The World"
+];
+
+const rankNumbers = {
+  "ace": 1,
+  "two": 2,
+  "three": 3,
+  "four": 4,
+  "five": 5,
+  "six": 6,
+  "seven": 7,
+  "eight": 8,
+  "nine": 9,
+  "ten": 10,
+  "page": 11,
+  "knight": 12,
+  "queen": 13,
+  "king": 14
+};
+
+function normaliseName(name) {
+  return String(name || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+}
+
+function getCardImageUrl(cardName, suit) {
+  const normalName = normaliseName(cardName);
+
+  const majorIndex = majorCards.findIndex(
+    card => normaliseName(card) === normalName
+  );
+
+  if (majorIndex !== -1) {
+    return TAROT_IMAGE_BASE + "major-" + majorIndex + ".jpg";
+  }
+
+  const suitName = String(suit || "")
+    .toLowerCase()
+    .replace(/s$/, "");
+
+  const validSuits = [
+    "wands",
+    "cups",
+    "swords",
+    "pentacles"
+  ];
+
+  const finalSuit = validSuits.includes(suitName + "s")
+    ? suitName + "s"
+    : suitName;
+
+  const rankWord = String(cardName || "")
+    .toLowerCase()
+    .trim()
+    .split(/\s+/)[0];
+
+  const rank = rankNumbers[rankWord];
+
+  if (validSuits.includes(finalSuit) && rank) {
+    return TAROT_IMAGE_BASE + finalSuit + "-" + rank + ".jpg";
+  }
+
+  return "";
+}
+
+/* WHEEL BEHAVIOUR */
+
+const rotor = document.getElementById("wheelRotor");
+const drawButton = document.getElementById("drawButton");
+const inviteInput = document.getElementById("inviteCode");
+const statusText = document.getElementById("status");
+const reveal = document.getElementById("reveal");
+const cardImage = document.getElementById("cardImage");
+const cardName = document.getElementById("cardName");
+
+let rotation = 0;
+let isDrawing = false;
+let hasRevealed = false;
+let fallbackTimer = null;
+
+function setStatus(message) {
+  statusText.textContent = message;
+}
+
+function getResult(data) {
+  if (Array.isArray(data)) return data[0];
+  return data;
+}
+
+function showCard(card) {
+  const name = card.card_name;
+  const suit = card.suit;
+
+  cardName.textContent = name || "Your card";
+
+  const imageUrl = getCardImageUrl(name, suit);
+
+  cardImage.classList.remove("hidden");
+  cardImage.onerror = function() {
+    this.classList.add("hidden");
+  };
+
+  if (imageUrl) {
+    cardImage.src = imageUrl;
+  } else {
+    cardImage.classList.add("hidden");
+  }
+
+  reveal.classList.add("visible");
+  setStatus("Your fate has been decided.");
+  drawButton.textContent = "Card Assigned";
+  hasRevealed = true;
+}
+
+function finishSpin(card) {
+  if (hasRevealed) return;
+
+  clearTimeout(fallbackTimer);
+  showCard(card);
+}
+
+async function drawCard() {
+  if (isDrawing || hasRevealed) return;
+
+  const code = inviteInput.value.trim().toUpperCase();
+
+  if (!code) {
+    setStatus("Please enter your invitation code first.");
+    inviteInput.focus();
+    return;
+  }
+
+  isDrawing = true;
+  drawButton.disabled = true;
+  inviteInput.disabled = true;
+  setStatus("The wheel is consulting your fate...");
+
+  try {
+    const { data, error } = await db.rpc(
+      "draw_tarot_card",
+      { p_invite_code: code }
+    );
+
+    if (error) throw error;
+
+    const card = getResult(data);
+
+    if (!card || !card.card_name) {
+      throw new Error("No card was returned. Please try again.");
+    }
+
+    /* The wheel only spins after the database confirms the assignment. */
+
+    const extraTurns = 7 + Math.floor(Math.random() * 4);
+    const finalAngle = Math.floor(Math.random() * 360);
+
+    rotation += extraTurns * 360 + finalAngle;
+
+    rotor.style.transform = "rotate(" + rotation + "deg)";
+
+    rotor.addEventListener(
+      "transitionend",
+      function onSpinEnd(event) {
+        if (event.propertyName !== "transform") return;
+        rotor.removeEventListener("transitionend", onSpinEnd);
+        finishSpin(card);
+      }
+    );
+
+    fallbackTimer = setTimeout(() => {
+      finishSpin(card);
+    }, 7600);
+
+  } catch (error) {
+    console.error("Tarot assignment error:", error);
+
+    setStatus(
+      error.message || "Something went wrong. Please check your code."
+    );
+
+    isDrawing = false;
+    drawButton.disabled = false;
+    inviteInput.disabled = false;
+  }
+}
+
+drawButton.addEventListener("click", drawCard);
+
+inviteInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") drawCard();
+});
+
+inviteInput.addEventListener("input", () => {
+  inviteInput.value = inviteInput.value.toUpperCase();
+});
+</script>
+
+</body>
+</html>
