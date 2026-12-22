@@ -3,443 +3,469 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Wheel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Year of the Fool — Tarot Draw</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-#fool-wheel {
-  width: 100%;
-  max-width: 620px;
-  margin: 0 auto;
-  color: inherit;
-  font-family: Georgia, serif;
-  text-align: center;
-}
-
-#fool-wheel * {
-  box-sizing: border-box;
-}
-
-#fool-wheel .wheel-stage {
-  position: relative;
-  width: 100%;
-  max-width: 530px;
-  aspect-ratio: 1;
-  margin: 0 auto;
-}
-
-#fool-wheel .wheel-rotor {
-  position: absolute;
-  inset: 2%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 8s cubic-bezier(.10,.75,.08,1);
-  will-change: transform;
-}
-
-#fool-wheel .wheel-rotor img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  mix-blend-mode: multiply;
-  user-select: none;
-  pointer-events: none;
-}
-
-/* Fixed pointer */
-#fool-wheel .pointer {
-  position: absolute;
-  z-index: 5;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  border-left: 12px solid transparent;
-  border-right: 12px solid transparent;
-  border-top: 25px solid #9b7745;
-  filter: drop-shadow(0 1px 2px rgba(0,0,0,.3));
-}
-
-/* Parchment reveal */
-#fool-wheel .reveal {
-  position: absolute;
-  z-index: 10;
-  inset: 8%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  visibility: hidden;
-  transform: scale(.94);
-  transition: opacity .65s ease, transform .65s ease, visibility .65s;
-  pointer-events: none;
-}
-
-#fool-wheel .reveal.visible {
-  opacity: 1;
-  visibility: visible;
-  transform: scale(1);
-}
-
-#fool-wheel .parchment {
-  width: min(82%, 330px);
-  padding: 17px;
-  background: #e5d1a8;
-  color: #302318;
-  border: 1px solid #a58a60;
-  box-shadow: 0 8px 25px rgba(0,0,0,.28);
-}
-
-#fool-wheel .card-image {
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 230px;
-  margin: 0 auto 10px;
-  object-fit: contain;
-}
-
-#fool-wheel .card-image.hidden {
-  display: none;
-}
-
-#fool-wheel .card-name {
-  font-family: "IM Fell DW Pica", Georgia, serif;
-  font-size: 27px;
-  line-height: 1.15;
-  margin: 8px 0 0;
-}
-
-#fool-wheel .card-caption {
-  font-size: 12px;
-  font-style: italic;
-  margin: 8px 0 0;
-}
-
-#fool-wheel .controls {
-  width: min(100%, 330px);
-  margin: 12px auto 0;
-}
-
-#fool-wheel input {
-  display: block;
-  width: 100%;
-  padding: 12px;
-  border: 1px solid currentColor;
-  border-radius: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 14px;
-  text-align: center;
-  letter-spacing: 2px;
-}
-
-#fool-wheel button {
-  display: block;
-  width: 100%;
-  margin-top: 9px;
-  padding: 12px;
-  border: 1px solid currentColor;
-  border-radius: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-#fool-wheel button:disabled {
-  opacity: .45;
-  cursor: default;
-}
-
-#fool-wheel .status {
-  min-height: 20px;
-  margin-top: 8px;
-  font-size: 13px;
-}
-
-#fool-wheel .status:empty {
-  display: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #fool-wheel .wheel-rotor {
-    transition-duration: 1s;
+  * {
+    box-sizing: border-box;
   }
-}
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    font-family: Georgia, serif;
+  }
+
+  #fool-wheel {
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 8px;
+    color: #241914;
+    text-align: center;
+  }
+
+  .wheel-stage {
+    width: min(100%, 440px);
+    aspect-ratio: 1;
+    margin: 0 auto 22px;
+    position: relative;
+  }
+
+  .wheel-rotor {
+    position: absolute;
+    inset: 2%;
+    border-radius: 50%;
+    overflow: hidden;
+    transform: rotate(0deg);
+    transition: transform 5.5s cubic-bezier(.12,.68,.12,1);
+    will-change: transform;
+    filter: drop-shadow(0 5px 5px rgba(0,0,0,.16));
+  }
+
+  .wheel-rotor svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .wheel-pointer {
+    position: absolute;
+    z-index: 3;
+    top: -1%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 15px solid transparent;
+    border-right: 15px solid transparent;
+    border-top: 30px solid #382018;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,.25));
+  }
+
+  .wheel-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+  }
+
+  #invite-code {
+    width: min(100%, 300px);
+    padding: 12px 14px;
+    border: 1px solid #9b8975;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  #invite-code:focus {
+    outline: 1px solid #6d4b38;
+    outline-offset: 2px;
+  }
+
+  #spin-button {
+    padding: 12px 32px;
+    border: 1px solid #382018;
+    border-radius: 0;
+    background: #382018;
+    color: #f6eee1;
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  #spin-button:disabled {
+    opacity: .55;
+    cursor: wait;
+  }
+
+  #wheel-status {
+    min-height: 18px;
+    margin: 4px 0;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: .5px;
+  }
+
+  #card-reveal {
+    display: none;
+    margin: 28px auto 0;
+    max-width: 340px;
+    padding: 22px;
+    background: #eee2c9;
+    color: #281d17;
+    border: 1px solid #b9a17d;
+    box-shadow: 0 4px 14px rgba(0,0,0,.12);
+  }
+
+  #card-reveal.visible {
+    display: block;
+  }
+
+  #card-image {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 390px;
+    margin: 0 auto 15px;
+    object-fit: contain;
+  }
+
+  #card-name {
+    margin: 8px 0 0;
+    font-family: Georgia, serif;
+    font-size: 23px;
+    font-weight: normal;
+  }
+
+  #card-caption {
+    margin: 8px 0 0;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  #image-error {
+    display: none;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+  }
+
+  @media (max-width: 420px) {
+    #fool-wheel {
+      padding: 4px;
+    }
+
+    #card-reveal {
+      padding: 16px;
+    }
+  }
 </style>
 </head>
 
 <body>
-
 <div id="fool-wheel">
 
   <div class="wheel-stage">
+    <div class="wheel-pointer"></div>
 
-    <div class="wheel-rotor" id="wheelRotor">
-      <img
-        src="https://a.1stdibscdn.com/antique-american-carnival-game-wheel-early-20th-century-for-sale/1121189/f_186467921586471348683/18646792_master.jpeg"
-        alt="Antique wooden fortune wheel"
-      >
+    <div class="wheel-rotor" id="wheel-rotor">
+      <svg id="wheel-art" viewBox="0 0 500 500"
+           role="img" aria-label="Tarot draw wheel">
+        <defs>
+          <radialGradient id="wood" cx="35%" cy="28%">
+            <stop offset="0%" stop-color="#a77a4e"/>
+            <stop offset="55%" stop-color="#75472d"/>
+            <stop offset="100%" stop-color="#382018"/>
+          </radialGradient>
+          <radialGradient id="paper" cx="35%" cy="30%">
+            <stop offset="0%" stop-color="#e8d5ad"/>
+            <stop offset="100%" stop-color="#b99b6d"/>
+          </radialGradient>
+        </defs>
+
+        <circle cx="250" cy="250" r="247" fill="#291a14"/>
+        <circle cx="250" cy="250" r="239" fill="url(#wood)"
+                stroke="#d1ad77" stroke-width="5"/>
+        <circle cx="250" cy="250" r="225" fill="#d1b183"
+                stroke="#382018" stroke-width="5"/>
+
+        <g id="wheel-segments"></g>
+
+        <circle cx="250" cy="250" r="215" fill="none"
+                stroke="#382018" stroke-width="5"/>
+        <circle cx="250" cy="250" r="205" fill="none"
+                stroke="#e2c18c" stroke-width="3"/>
+
+        <circle cx="250" cy="250" r="37" fill="url(#wood)"
+                stroke="#d7b783" stroke-width="5"/>
+        <circle cx="250" cy="250" r="13" fill="#2b1a13"
+                stroke="#d7b783" stroke-width="3"/>
+      </svg>
     </div>
-
-    <div class="pointer"></div>
-
-    <div class="reveal" id="reveal">
-      <div class="parchment">
-        <img id="cardImage" class="card-image" alt="Assigned tarot card">
-        <div id="cardName" class="card-name"></div>
-        <p class="card-caption">Your costume for the evening.</p>
-      </div>
-    </div>
-
   </div>
 
-  <div class="controls">
+  <div class="wheel-controls">
     <input
-      id="inviteCode"
+      id="invite-code"
       type="text"
       placeholder="INVITATION CODE"
       autocomplete="off"
-      autocapitalize="characters"
       maxlength="30"
     >
+    <button id="spin-button" type="button">Spin</button>
+    <p id="wheel-status" role="status"></p>
+  </div>
 
-    <button id="drawButton" type="button">Spin</button>
-
-    <div id="status" class="status" aria-live="polite"></div>
+  <div id="card-reveal">
+    <img id="card-image" alt="Your tarot card">
+    <p id="image-error">
+      The card was assigned, but its image couldn't load.
+    </p>
+    <h2 id="card-name"></h2>
+    <p id="card-caption">Your costume for the evening.</p>
   </div>
 
 </div>
 
 <script>
-/* SUPABASE */
+(() => {
+  const SUPABASE_URL =
+    "https://snihjdnwrzlwkqklghgu.supabase.co";
 
-const SUPABASE_URL =
-  "https://snihjdnwrzlwkqklghgu.supabase.co";
+  const SUPABASE_KEY =
+    "sb_publishable_KzQLy9sJf7JLhwgjY8CUJA_3QD_6_6av";
 
-const SUPABASE_ANON_KEY =
-  "sb_publishable_KzQLy9sJf7JLhwgjY8CUJA_3QD6_6av";
+  const CARD_IMAGE_BASE =
+    "https://ishtarcollective.blob.core.windows.net/rider-waite-tarot/";
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
-);
-
-/* RIDER-WAITE CARD IMAGE COLLECTION */
-
-const IMAGE_BASE =
-  "https://ishtarcollective.blob.core.windows.net/rider-waite-tarot/";
-
-const majorCards = [
-  "The Fool",
-  "The Magician",
-  "The High Priestess",
-  "The Empress",
-  "The Emperor",
-  "The Hierophant",
-  "The Lovers",
-  "The Chariot",
-  "Strength",
-  "The Hermit",
-  "Wheel of Fortune",
-  "Justice",
-  "The Hanged Man",
-  "Death",
-  "Temperance",
-  "The Devil",
-  "The Tower",
-  "The Star",
-  "The Moon",
-  "The Sun",
-  "Judgement",
-  "The World"
-];
-
-const ranks = {
-  ace: 1,
-  one: 1,
-  two: 2,
-  three: 3,
-  four: 4,
-  five: 5,
-  six: 6,
-  seven: 7,
-  eight: 8,
-  nine: 9,
-  ten: 10,
-  page: 11,
-  princess: 11,
-  knight: 12,
-  queen: 13,
-  king: 14
-};
-
-function clean(value) {
-  return String(value || "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, "");
-}
-
-function getCardImage(name, suit) {
-  const normalName = clean(name);
-
-  const majorIndex = majorCards.findIndex(
-    card => clean(card) === normalName
+  const supabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
   );
 
-  if (majorIndex !== -1) {
-    return IMAGE_BASE + "major-" + majorIndex + ".jpg";
+  const rotor = document.getElementById("wheel-rotor");
+  const segments = document.getElementById("wheel-segments");
+  const button = document.getElementById("spin-button");
+  const input = document.getElementById("invite-code");
+  const status = document.getElementById("wheel-status");
+  const reveal = document.getElementById("card-reveal");
+  const cardImage = document.getElementById("card-image");
+  const cardName = document.getElementById("card-name");
+  const imageError = document.getElementById("image-error");
+
+  let isSpinning = false;
+
+  // Build the wheel's twelve decorative sections.
+  // These sections do not determine the assigned card.
+  const colours = [
+    "#8b5737", "#d4b98c", "#70432d", "#c5a477",
+    "#885333", "#ddc69e", "#75472e", "#c9aa7c",
+    "#8b5737", "#d4b98c", "#70432d", "#c5a477"
+  ];
+
+  function pointOnCircle(cx, cy, radius, angle) {
+    const radians = (angle - 90) * Math.PI / 180;
+    return {
+      x: cx + radius * Math.cos(radians),
+      y: cy + radius * Math.sin(radians)
+    };
   }
 
-  const text = String(name || "").toLowerCase();
+  for (let i = 0; i < 12; i++) {
+    const start = pointOnCircle(250, 250, 205, i * 30);
+    const end = pointOnCircle(250, 250, 205, (i + 1) * 30);
 
-  const rankMatch = text.match(
-    /\b(ace|one|two|three|four|five|six|seven|eight|nine|ten|page|princess|knight|queen|king)\b/
-  );
-
-  let rank = rankMatch ? ranks[rankMatch[1]] : null;
-
-  const suitMatch = text.match(
-    /\b(wands|cups|swords|pentacles)\b/
-  );
-
-  let suitName = suitMatch
-    ? suitMatch[1]
-    : String(suit || "").toLowerCase().replace(/s?$/, "s");
-
-  if (rank && ["wands", "cups", "swords", "pentacles"].includes(suitName)) {
-    return IMAGE_BASE + suitName + "-" + rank + ".jpg";
-  }
-
-  return null;
-}
-
-/* ELEMENTS */
-
-const rotor = document.getElementById("wheelRotor");
-const input = document.getElementById("inviteCode");
-const button = document.getElementById("drawButton");
-const status = document.getElementById("status");
-const reveal = document.getElementById("reveal");
-const cardImage = document.getElementById("cardImage");
-const cardName = document.getElementById("cardName");
-
-let rotation = 0;
-let drawing = false;
-let revealed = false;
-let fallbackTimer = null;
-
-function showCard(card) {
-  cardName.textContent = card.card_name;
-
-  const imageUrl = getCardImage(card.card_name, card.suit);
-
-  cardImage.classList.remove("hidden");
-  cardImage.onerror = function() {
-    this.classList.add("hidden");
-    status.textContent = "The card artwork could not be loaded. Your card is still assigned.";
-  };
-
-  if (imageUrl) {
-    cardImage.src = imageUrl;
-  } else {
-    cardImage.classList.add("hidden");
-    status.textContent = "Your card is assigned, but its artwork could not be matched.";
-  }
-
-  reveal.classList.add("visible");
-  button.textContent = "Assigned";
-  revealed = true;
-}
-
-function finishSpin(card) {
-  if (revealed) return;
-
-  clearTimeout(fallbackTimer);
-  showCard(card);
-}
-
-async function drawCard() {
-  if (drawing || revealed) return;
-
-  const code = input.value.trim().toUpperCase();
-
-  if (!code) {
-    status.textContent = "Enter your invitation code.";
-    input.focus();
-    return;
-  }
-
-  drawing = true;
-  button.disabled = true;
-  input.disabled = true;
-  status.textContent = "";
-
-  try {
-    const { data, error } = await db.rpc(
-      "draw_tarot_card",
-      { p_invite_code: code }
+    const path = document.createElementNS(
+      "http://www.w3.org/2000/svg", "path"
     );
 
-    if (error) throw error;
+    path.setAttribute(
+      "d",
+      `M 250 250 L ${start.x} ${start.y} A 205 205 0 0 1 ${end.x} ${end.y} Z`
+    );
 
-    const card = Array.isArray(data) ? data[0] : data;
+    path.setAttribute("fill", colours[i]);
+    path.setAttribute("stroke", "#3a2418");
+    path.setAttribute("stroke-width", "2");
+    segments.appendChild(path);
+  }
 
-    if (!card || !card.card_name) {
-      throw new Error("No card was returned.");
+  // Rider-Waite major arcana filenames.
+  const majorArcana = [
+    "The Fool", "The Magician", "The High Priestess",
+    "The Empress", "The Emperor", "The Hierophant",
+    "The Lovers", "The Chariot", "Strength",
+    "The Hermit", "Wheel of Fortune", "Justice",
+    "The Hanged Man", "Death", "Temperance",
+    "The Devil", "The Tower", "The Star",
+    "The Moon", "The Sun", "Judgement", "The World"
+  ];
+
+  const ranks = {
+    "ace": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+    "page": 11,
+    "knight": 12,
+    "queen": 13,
+    "king": 14
+  };
+
+  function getCardImage(name, suit) {
+    const cleanName = String(name || "").trim();
+    const lowerName = cleanName.toLowerCase();
+
+    const majorIndex = majorArcana.findIndex(
+      card => card.toLowerCase() === lowerName
+    );
+
+    if (majorIndex !== -1) {
+      return CARD_IMAGE_BASE + `major-${majorIndex}.jpg`;
     }
 
-    /* Spin only after successful database assignment. */
+    const suitMatch = lowerName.match(
+      /\b(wands|cups|swords|pentacles)\b/
+    );
 
-    const extraTurns = 7 + Math.floor(Math.random() * 4);
-    const finalAngle = Math.floor(Math.random() * 360);
+    const suitName = suitMatch
+      ? suitMatch[1]
+      : String(suit || "").toLowerCase().replace(/s?$/, "s");
 
-    rotation += extraTurns * 360 + finalAngle;
+    const rankMatch = lowerName.match(
+      /\b(ace|two|three|four|five|six|seven|eight|nine|ten|page|knight|queen|king)\b/
+    );
 
-    rotor.style.transform = `rotate(${rotation}deg)`;
+    if (rankMatch && ranks[rankMatch[1]] && [
+      "wands", "cups", "swords", "pentacles"
+    ].includes(suitName)) {
+      return CARD_IMAGE_BASE +
+        `${suitName}-${ranks[rankMatch[1]]}.jpg`;
+    }
 
-    const onEnd = event => {
-      if (event.propertyName !== "transform") return;
-      rotor.removeEventListener("transitionend", onEnd);
-      finishSpin(card);
+    return null;
+  }
+
+  function displayCard(name, suit) {
+    cardName.textContent = name || "Your card";
+    cardImage.style.display = "block";
+    imageError.style.display = "none";
+    cardImage.onload = null;
+    cardImage.onerror = null;
+
+    const imageUrl = getCardImage(name, suit);
+
+    if (!imageUrl) {
+      cardImage.style.display = "none";
+      imageError.style.display = "block";
+      return;
+    }
+
+    cardImage.onload = () => {
+      cardImage.style.display = "block";
+      imageError.style.display = "none";
     };
 
-    rotor.addEventListener("transitionend", onEnd);
+    cardImage.onerror = () => {
+      cardImage.style.display = "none";
+      imageError.style.display = "block";
+    };
 
-    fallbackTimer = setTimeout(() => {
-      finishSpin(card);
-    }, 8500);
-
-  } catch (error) {
-    console.error("Tarot draw error:", error);
-
-    status.textContent =
-      error.message || "Something went wrong. Please try again.";
-
-    drawing = false;
-    button.disabled = false;
-    input.disabled = false;
+    cardImage.src = imageUrl;
+    reveal.classList.add("visible");
   }
-}
 
-button.addEventListener("click", drawCard);
+  function getRecord(data) {
+    if (Array.isArray(data)) return data[0];
+    return data;
+  }
 
-input.addEventListener("input", () => {
-  input.value = input.value.toUpperCase();
-});
+  async function drawCard() {
+    if (isSpinning) return;
 
-input.addEventListener("keydown", event => {
-  if (event.key === "Enter") drawCard();
-});
+    const code = input.value.trim().toUpperCase();
+
+    if (!code) {
+      status.textContent = "Please enter your invitation code.";
+      input.focus();
+      return;
+    }
+
+    isSpinning = true;
+    button.disabled = true;
+    status.textContent = "The wheel is turning...";
+    reveal.classList.remove("visible");
+
+    try {
+      const { data, error } = await supabase.rpc(
+        "draw_tarot_card",
+        { p_invite_code: code }
+      );
+
+      if (error) throw error;
+
+      const record = getRecord(data);
+
+      if (!record || !record.card_name) {
+        throw new Error("No card was returned. Please try again.");
+      }
+
+      // Rotate the wheel independently of the pointer.
+      const extraTurns = 5 + Math.floor(Math.random() * 3);
+      const finalAngle = Math.floor(Math.random() * 360);
+
+      const currentAngle =
+        Number(rotor.dataset.angle || 0);
+
+      const nextAngle =
+        currentAngle + extraTurns * 360 + finalAngle;
+
+      rotor.style.transform = `rotate(${nextAngle}deg)`;
+      rotor.dataset.angle = String(nextAngle);
+
+      window.setTimeout(() => {
+        displayCard(record.card_name, record.suit);
+        status.textContent = "";
+        button.disabled = false;
+        isSpinning = false;
+      }, 5700);
+
+    } catch (error) {
+      console.error("Tarot draw error:", error);
+      status.textContent =
+        error.message || "Something went wrong. Please try again.";
+      button.disabled = false;
+      isSpinning = false;
+    }
+  }
+
+  button.addEventListener("click", drawCard);
+
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter") drawCard();
+  });
+
+})();
 </script>
-
 </body>
 </html>
