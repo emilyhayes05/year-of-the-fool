@@ -5,13 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Year of the Fool</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 html, body {
   margin: 0;
@@ -55,10 +52,11 @@ body {
   filter: drop-shadow(0 5px 5px rgba(0,0,0,.16));
 }
 
-.wheel-rotor svg {
+.wheel-rotor img {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
   background: transparent !important;
 }
 
@@ -167,60 +165,21 @@ body {
 }
 
 @media (max-width: 420px) {
-  #fool-wheel {
-    padding: 4px;
-  }
-
-  #card-reveal {
-    padding: 16px;
-  }
+  #fool-wheel { padding: 4px; }
+  #card-reveal { padding: 16px; }
 }
 </style>
 </head>
 
 <body>
+
 <div id="fool-wheel">
 
   <div class="wheel-stage">
     <div class="wheel-pointer"></div>
 
     <div class="wheel-rotor" id="wheel-rotor">
-      <svg viewBox="0 0 500 500"
-           xmlns="http://www.w3.org/2000/svg"
-           role="img"
-           aria-label="Tarot draw wheel">
-
-        <defs>
-          <radialGradient id="wood" cx="35%" cy="28%">
-            <stop offset="0%" stop-color="#a77a4e"/>
-            <stop offset="55%" stop-color="#75472d"/>
-            <stop offset="100%" stop-color="#382018"/>
-          </radialGradient>
-        </defs>
-
-        <circle cx="250" cy="250" r="247"
-                fill="#291a14"/>
-        <circle cx="250" cy="250" r="239"
-                fill="url(#wood)"
-                stroke="#d1ad77" stroke-width="5"/>
-        <circle cx="250" cy="250" r="225"
-                fill="#d1b183"
-                stroke="#382018" stroke-width="5"/>
-
-        <g id="wheel-segments"></g>
-
-        <circle cx="250" cy="250" r="215"
-                fill="none" stroke="#382018" stroke-width="5"/>
-        <circle cx="250" cy="250" r="205"
-                fill="none" stroke="#e2c18c" stroke-width="3"/>
-
-        <circle cx="250" cy="250" r="37"
-                fill="url(#wood)"
-                stroke="#d7b783" stroke-width="5"/>
-        <circle cx="250" cy="250" r="13"
-                fill="#2b1a13"
-                stroke="#d7b783" stroke-width="3"/>
-      </svg>
+      <img src="wheel.png" alt="Antique vintage fortune wheel">
     </div>
   </div>
 
@@ -232,7 +191,9 @@ body {
       autocomplete="off"
       maxlength="30"
     >
+
     <button id="spin-button" type="button">Spin</button>
+
     <p id="wheel-status" role="status"></p>
   </div>
 
@@ -246,14 +207,10 @@ body {
 
 <script>
 (() => {
-  const SUPABASE_URL =
-    "https://snihjdnwrzlwkqklghgu.supabase.co";
 
-  const SUPABASE_KEY =
-    "sb_publishable_KzQLy9sJf7JLhwgjY8CUJA_3QD6_6av";
-
-  const CARD_DATA_URL =
-    "https://tarostarot.com/tarot-card-data/tarot-cards.json";
+  const SUPABASE_URL = "https://snihjdnwrzlwkqklghgu.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_KzQLy9sJf7JLhwgjY8CUJA_3QD6_6av";
+  const CARD_DATA_URL = "https://tarostarot.com/tarot-card-data/tarot-cards.json";
 
   const supabase = window.supabase.createClient(
     SUPABASE_URL,
@@ -261,7 +218,6 @@ body {
   );
 
   const rotor = document.getElementById("wheel-rotor");
-  const segments = document.getElementById("wheel-segments");
   const button = document.getElementById("spin-button");
   const input = document.getElementById("invite-code");
   const status = document.getElementById("wheel-status");
@@ -273,44 +229,6 @@ body {
   let tarotCards = [];
   let currentAngle = 0;
 
-  // Build the wheel sections.
-  const colours = [
-    "#8b5737", "#d4b98c", "#70432d", "#c5a477",
-    "#885333", "#ddc69e", "#75472e", "#c9aa7c",
-    "#8b5737", "#d4b98c", "#70432d", "#c5a477"
-  ];
-
-  function pointOnCircle(cx, cy, radius, angle) {
-    const radians = (angle - 90) * Math.PI / 180;
-
-    return {
-      x: cx + radius * Math.cos(radians),
-      y: cy + radius * Math.sin(radians)
-    };
-  }
-
-  for (let i = 0; i < 12; i++) {
-    const start = pointOnCircle(250, 250, 205, i * 30);
-    const end = pointOnCircle(250, 250, 205, (i + 1) * 30);
-
-    const path = document.createElementNS(
-      "http://www.w3.org/2000/svg",
-      "path"
-    );
-
-    path.setAttribute(
-      "d",
-      `M 250 250 L ${start.x} ${start.y} A 205 205 0 0 1 ${end.x} ${end.y} Z`
-    );
-
-    path.setAttribute("fill", colours[i]);
-    path.setAttribute("stroke", "#3a2418");
-    path.setAttribute("stroke-width", "2");
-
-    segments.appendChild(path);
-  }
-
-  // Load the complete card collection and its actual image URLs.
   async function loadTarotCards() {
     const response = await fetch(CARD_DATA_URL);
 
@@ -327,11 +245,8 @@ body {
     tarotCards = data.cards;
   }
 
-  // Match database card names to the actual collection.
   function normaliseName(name) {
-    return String(name || "")
-      .toLowerCase()
-      .trim()
+    return String(name || "").toLowerCase().trim()
       .replace(/\b1\b/g, "ace")
       .replace(/\b2\b/g, "two")
       .replace(/\b3\b/g, "three")
@@ -348,19 +263,18 @@ body {
   function findCard(name, suit) {
     const target = normaliseName(name);
 
-    let match = tarotCards.find(card =>
-      normaliseName(card.name) === target
+    let match = tarotCards.find(
+      card => normaliseName(card.name) === target
     );
 
     if (match) return match;
 
-    // Also support databases that store rank and suit separately.
     const combined = normaliseName(
       `${name} of ${String(suit || "").replace(/s$/i, "")}`
     );
 
-    match = tarotCards.find(card =>
-      normaliseName(card.name) === combined
+    match = tarotCards.find(
+      card => normaliseName(card.name) === combined
     );
 
     return match || null;
@@ -370,8 +284,6 @@ body {
     const match = findCard(name, suit);
 
     cardName.textContent = name || "";
-
-    // Never show a broken-image icon or a failure message.
     cardImage.style.display = "none";
     cardImage.removeAttribute("src");
 
@@ -395,6 +307,7 @@ body {
   }
 
   async function drawCard() {
+
     if (isSpinning) return;
 
     const code = input.value.trim().toUpperCase();
@@ -411,7 +324,7 @@ body {
     reveal.classList.remove("visible");
 
     try {
-      // The database remains in charge of unique assignments.
+
       const { data, error } = await supabase.rpc(
         "draw_tarot_card",
         { p_invite_code: code }
@@ -433,13 +346,17 @@ body {
       rotor.style.transform = `rotate(${currentAngle}deg)`;
 
       window.setTimeout(() => {
+
         showCard(record.card_name, record.suit);
+
         status.textContent = "";
         button.disabled = false;
         isSpinning = false;
+
       }, 5700);
 
     } catch (error) {
+
       console.error("Tarot draw error:", error);
 
       status.textContent =
@@ -456,12 +373,12 @@ body {
     if (event.key === "Enter") drawCard();
   });
 
-  // Load the image manifest when the page opens.
   loadTarotCards().catch(error => {
     console.error("Card collection error:", error);
   });
 
 })();
 </script>
+
 </body>
 </html>
